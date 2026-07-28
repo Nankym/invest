@@ -1,0 +1,18 @@
+name = "invest-dashboard-api"
+main = "src/index.ts"
+compatibility_date = "2025-03-01"
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+
+# Variáveis públicas (não sensíveis). Ajuste ALLOWED_ORIGIN para o domínio
+# final do frontend (ex: https://invest-dashboard.pages.dev) antes do deploy.
+[vars]
+MONGODB_DB_NAME = "invest"
+GOOGLE_CLIENT_ID = "REPLACE_WITH_YOUR_GOOGLE_OAUTH_CLIENT_ID"
+ALLOWED_ORIGIN = "http://localhost:3000"
+
+# Secrets (NUNCA colocar aqui): configure com `wrangler secret put MONGODB_URI`
+# - MONGODB_URI: connection string do usuário read-only do Atlas (use o formato
+#   "standard" mongodb://, sem +srv — veja README.md para o motivo).
