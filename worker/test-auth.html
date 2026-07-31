@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8" />
+<title>Teste de login — invest dashboard</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  label { display: block; margin: 1rem 0 0.25rem; font-weight: 600; }
+  input { width: 100%; padding: 0.5rem; box-sizing: border-box; font-family: monospace; }
+  textarea { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 0.8rem; }
+  pre { background: #f2f2f2; padding: 0.75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+  button { margin-top: 0.5rem; padding: 0.5rem 1rem; cursor: pointer; }
+  .hint { color: #666; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+  <h1>Teste de login — invest dashboard</h1>
+  <p class="hint">
+    Ferramenta só de desenvolvimento local: não faz parte do Worker publicado.
+    Gera um ID token real do Google e monta os comandos <code>curl</code>
+    prontos pra testar as rotas autenticadas. Precisa ser servida via
+    <code>http://</code> (não <code>file://</code>) para o Google Identity
+    Services funcionar — veja o README do worker.
+  </p>
+
+  <label for="clientId">Google Client ID (mesmo valor de GOOGLE_CLIENT_ID no wrangler.toml)</label>
+  <input id="clientId" placeholder="xxxxxxxx.apps.googleusercontent.com" />
+  <button id="initBtn" type="button">Carregar botão de login</button>
+  <div id="googleBtn" style="margin-top: 0.75rem;"></div>
+
+  <label for="baseUrl">URL do Worker</label>
+  <input id="baseUrl" value="http://localhost:8787" />
+
+  <h2>ID Token</h2>
+  <textarea id="token" rows="4" readonly placeholder="Aparece aqui depois do login"></textarea>
+
+  <h2>Comandos curl</h2>
+  <pre id="curlHealth"></pre>
+  <pre id="curlResumo"></pre>
+  <pre id="curlMovimentos"></pre>
+  <pre id="curlDividendos"></pre>
+
+  <script>
+    function handleCredentialResponse(response) {
+      document.getElementById("token").value = response.credential;
+      updateCurl();
+    }
+
+    document.getElementById("initBtn").addEventListener("click", () => {
+      const clientId = document.getElementById("clientId").value.trim();
+      if (!clientId) {
+        alert("Cole o Client ID primeiro.");
+        return;
+      }
+      google.accounts.id.initialize({
+        client_id: clientId,
+        callback: handleCredentialResponse,
+      });
+      google.accounts.id.renderButton(document.getElementById("googleBtn"), {
+        theme: "outline",
+        size: "large",
+      });
+    });
+
+    document.getElementById("baseUrl").addEventListener("input", updateCurl);
+
+    function updateCurl() {
+      const token = document.getElementById("token").value;
+      const base = document.getElementById("baseUrl").value.trim().replace(/\/$/, "");
+      document.getElementById("curlHealth").textContent =
+        `curl "${base}/api/health"`;
+      if (!token) return;
+      const withAuth = (path) =>
+        `curl "${base}${path}" -H "Authorization: Bearer ${token}"`;
+      document.getElementById("curlResumo").textContent = withAuth("/api/resumo");
+      document.getElementById("curlMovimentos").textContent = withAuth("/api/movimentos");
+      document.getElementById("curlDividendos").textContent = withAuth("/api/dividendos");
+    }
+
+    updateCurl();
+  </script>
+</body>
+</html>

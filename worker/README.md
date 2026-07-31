@@ -98,6 +98,35 @@ npm run dev
 curl http://localhost:8787/api/health
 ```
 
+### 7.1. Testar as rotas autenticadas sem frontend
+
+`/api/resumo`, `/api/movimentos` e `/api/dividendos` exigem um ID token real
+do Google. Use `test-auth.html` (ferramenta só de dev, não faz parte do
+Worker publicado) para gerar um token e montar os comandos `curl`:
+
+1. Crie um OAuth Client ID no
+   [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials):
+   - **OAuth consent screen**: tipo "External", adicione
+     `mateusgdm.claude@gmail.com` como usuário de teste (ou "Internal" se for
+     Google Workspace).
+   - **Create Credentials → OAuth client ID → Web application**.
+   - Em **Authorized JavaScript origins**, adicione a origem que você vai
+     usar para servir o `test-auth.html` no passo 3 (ex: `http://localhost:5500`).
+     Google Identity Services exige `http(s)://`, não funciona com `file://`.
+   - Copie o Client ID gerado (`....apps.googleusercontent.com`) e coloque em
+     `GOOGLE_CLIENT_ID` no `wrangler.toml` (é o mesmo valor usado tanto pelo
+     Worker quanto pela página de teste).
+2. Com `npm run dev` rodando num terminal, sirva a pasta `worker/` em outro:
+   ```bash
+   npx serve worker -l 5500
+   # ou: python3 -m http.server 5500 --directory worker
+   ```
+3. Abra `http://localhost:5500/test-auth.html`, cole o Client ID, clique em
+   "Carregar botão de login" e faça login com
+   `mateusgdm.claude@gmail.com`. O ID token aparece na tela junto com os
+   comandos `curl` prontos (já apontando pra `http://localhost:8787`) —
+   é só copiar e colar no terminal.
+
 ### 8. Deploy
 
 ```bash
